@@ -47,6 +47,8 @@ Run `npm run build:pages` to rebuild the standalone GitHub Pages file in `docs/i
 
 ## First experiment
 
+New to Kubernetes? Keep the [pocket glossary](GLOSSARY.md) handy as you explore the map.
+
 1. Click a purple cube to inspect a frontend pod. Click its white box to inspect the container.
 2. Choose **Kill pod** and delete that replica. Watch the endpoint disappear and look for the scheduler entry in **Event log**.
 3. Open **Metrics**. Enable **Autoscale** for frontend and raise traffic to 900 req/s. Compare CPU and replica counts for the two services.

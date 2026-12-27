@@ -56,3 +56,18 @@ test("a new deployment is spread across workers", () => {
     [0, 1, 2],
   );
 });
+test("restoring a worker preserves existing pod placements", () => {
+  const s = initial();
+  toggle(s, 0);
+  run(s, 6);
+  assert.ok(s.pods.every((p) => p.node !== 0 && !p.wait));
+  const saved = s.pods.map((p) => ({ id: p.id, node: p.node }));
+  toggle(s, 0);
+  for (let i = 0; i < 6; i++) {
+    step(s);
+    assert.deepEqual(
+      s.pods.map((p) => ({ id: p.id, node: p.node })),
+      saved,
+    );
+  }
+});

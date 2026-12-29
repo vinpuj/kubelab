@@ -775,3 +775,13 @@ footer a {
 footer a:hover {
   color: #3123a3;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .appear,
+  .starting {
+    animation: none;
+  }
+  .hit {
+    transition: none;
+  }
+}

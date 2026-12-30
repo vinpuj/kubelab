@@ -461,6 +461,39 @@ h4 {
   margin-left: auto;
   color: #8993a7;
 }
+.pod-view {
+  margin-top: 20px;
+  padding: 20px;
+  min-width: 0;
+}
+.pod-view p {
+  margin: 8px 0 12px;
+}
+.pod-table-scroll {
+  max-height: 300px;
+  overflow: auto;
+}
+.pod-table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.pod-view table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 13px monospace;
+  text-align: left;
+}
+.pod-view caption {
+  text-align: left;
+  padding-bottom: 10px;
+  color: var(--muted);
+}
+.pod-view th,
+.pod-view td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
 .events {
   margin: 20px 0 40px;
   overflow: hidden;

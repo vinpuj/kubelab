@@ -794,6 +794,48 @@ function App() {
             ))}
           </section>
         </div>
+        {mode && (
+          <section className="pod-view" aria-labelledby="pod-view-title">
+            <h2 id="pod-view-title">Simulated kubectl get pods</h2>
+            <p id="pod-view-description">
+              Read-only simulation · one container per pod · updates with the map.
+            </p>
+            <div
+              className="pod-table-scroll"
+              role="region"
+              aria-label="Simulated pod table"
+              aria-describedby="pod-view-description"
+              tabIndex={0}
+            >
+              <table>
+                <caption>Current simulated pods</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Ready</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Worker</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {s.pods.map((p) => (
+                    <tr key={p.id}>
+                      <th scope="row">{p.app}-{p.id}</th>
+                      <td>{p.wait ? "0/1" : "1/1"}</td>
+                      <td>{p.wait ? "Starting" : "Running"}</td>
+                      <td>node-0{p.node + 1}</td>
+                    </tr>
+                  ))}
+                  {!s.pods.length && (
+                    <tr>
+                      <td colSpan={4}>No simulated pods. Restore a worker to resume scheduling.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
         <section className="events">
           <div className="tabs">
             <button

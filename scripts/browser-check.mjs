@@ -72,7 +72,27 @@ try {
     await row("node-0" + i);
   }
   await done();
+  await exercise("Recover from total outage", "Challenges");
+  const incomplete = async () => {
+    assert.equal(await p.locator(".task").count(), 1);
+    assert.ok(!(await p.locator(".task").innerText()).includes("Completed!"));
+  };
   await click("Pause");
+  await incomplete();
+  for (let i = 1; i <= 3; i++) {
+    await click("Fail node");
+    await row("node-0" + i);
+  }
+  await incomplete();
+  await click("Fail node");
+  await row("node-01");
+  await incomplete();
+  await click("Resume");
+  await done();
+  // Starting the exercise again must discard its previous outage history.
+  await exercise("Recover from total outage", "Challenges");
+  await click("Pause");
+  await incomplete();
   await click("Resume");
   await p.getByLabel("Learning mode").selectOption("1");
   await click("Reset cluster");

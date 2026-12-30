@@ -24,7 +24,7 @@ KubeLab runs entirely in your browser. No account, cloud bill, credentials or Ku
 | Scale with demand | Raise traffic and compare the two apps in Metrics. |
 | Survive an outage | Predict where the scheduler will place replacements. |
 
-Ready to experiment? Switch to **Advanced** for manual replica counts, version labels and CPU targets. Try the three **Challenges** to ship an app, handle peak traffic and recover on one worker.
+Ready to experiment? Switch to **Advanced** for manual replica counts, version labels and CPU targets. Try the four **Challenges** to ship an app, handle peak traffic, recover on one worker and recover from a total outage.
 
 ## Join the project
 

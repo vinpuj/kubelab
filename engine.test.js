@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial, step, remove, ready, toggle, app, pods } from "./engine.js";
+import {
+  initial, step, remove, ready, toggle, app, pods,
+  recoveredFromTotalOutage,
+} from "./engine.js";
 function run(s, n) {
   for (let i = 0; i < n; i++) step(s);
 }
@@ -21,6 +24,46 @@ test("all nodes down, then reschedule on one", () => {
   run(s, 6);
   assert.equal(s.pods.length, 6);
   assert.ok(s.pods.every((p) => p.node === 2 && !p.wait));
+});
+test("total outage recovery requires outage history and both apps ready", () => {
+  const s = initial();
+  assert.equal(recoveredFromTotalOutage(s), false);
+  toggle(s, 0);
+  toggle(s, 1);
+  run(s, 6);
+  assert.equal(s.done.rescheduled, true);
+  assert.equal(s.done.totalOutage, undefined);
+  assert.equal(recoveredFromTotalOutage(s), false);
+
+  toggle(s, 2);
+  assert.equal(s.done.totalOutage, true);
+  run(s, 5);
+  assert.equal(s.pods.length, 0);
+  assert.equal(recoveredFromTotalOutage(s), false);
+
+  toggle(s, 0);
+  run(s, 3);
+  assert.equal(s.pods.length, 6);
+  assert.ok(s.pods.every((p) => p.wait > 0));
+  assert.equal(recoveredFromTotalOutage(s), false);
+  run(s, 2);
+  assert.equal(recoveredFromTotalOutage(s), false);
+  step(s);
+  assert.equal(recoveredFromTotalOutage(s), true);
+
+  remove(s, pods(s, s.apps[1])[0]);
+  assert.equal(recoveredFromTotalOutage(s), false);
+  run(s, 4);
+  assert.equal(recoveredFromTotalOutage(s), true);
+
+  s.apps[0].count = 4;
+  run(s, 4);
+  assert.equal(ready(s, s.apps[0]), 4);
+  assert.equal(recoveredFromTotalOutage(s), true);
+
+  const reset = initial();
+  assert.equal(reset.done.totalOutage, undefined);
+  assert.equal(recoveredFromTotalOutage(reset), false);
 });
 test("autoscaling follows traffic in both directions", () => {
   const s = initial(),

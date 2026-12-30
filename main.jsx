@@ -41,6 +41,7 @@ import {
   toggle,
   remove,
   pods,
+  recoveredFromTotalOutage,
 } from "./engine";
 import "./style.css";
 
@@ -130,6 +131,11 @@ const challenges = [
     (s) =>
       s.nodes.filter(Boolean).length === 1 &&
       s.apps.slice(0, 2).every((a) => ready(s, a) === 3),
+  ],
+  [
+    "Recover from total outage",
+    "Fail every worker. Desired replicas cannot run without healthy nodes. Restore capacity until both original apps have at least three ready pods.",
+    recoveredFromTotalOutage,
   ],
 ];
 const tips = {

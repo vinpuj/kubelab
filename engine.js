@@ -12,6 +12,13 @@ export function pods(s, a) {
 export function ready(s, a) {
   return pods(s, a).filter((p) => !p.wait).length;
 }
+export function recoveredFromTotalOutage(s) {
+  return Boolean(
+    s.done.totalOutage &&
+      s.nodes.some(Boolean) &&
+      s.apps.slice(0, 2).every((a) => ready(s, a) >= 3),
+  );
+}
 export function app(name, count = 3) {
   return { name, count, version: 1, target: 65, hpa: false };
 }
@@ -74,6 +81,7 @@ export function toggle(s, i) {
   if (!s.nodes[i]) {
     s.pods = s.pods.filter((p) => p.node !== i);
     s.done.fail = true;
+    if (!s.nodes.some(Boolean)) s.done.totalOutage = true;
   }
   log(
     s,

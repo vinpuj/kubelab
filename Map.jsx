@@ -1,4 +1,22 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+
+export function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return reduced;
+}
 import { Globe, Network, Box } from "lucide-react";
 export const colors = ["#6355ef", "#0da99d", "#ea893b", "#cf51a3"];
 const palette = [
@@ -81,6 +99,7 @@ function Cube({ i, p, open }) {
   );
 }
 export default function Map({ s, open, advanced }) {
+  const reducedMotion = usePrefersReducedMotion();
   let groups = s.nodes.map((_, i) =>
     s.pods
       .filter((p) => p.node === i)
@@ -126,7 +145,7 @@ export default function Map({ s, open, advanced }) {
           strokeDasharray="5 5"
           opacity=".62"
         />
-        {!!s.traffic && (
+        {!!s.traffic && !reducedMotion && (
           <circle r="3.6" fill={c}>
             <animateMotion
               dur={

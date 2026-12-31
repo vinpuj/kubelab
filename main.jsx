@@ -106,6 +106,9 @@ const lessons = [
     ["fail", "rescheduled", "restore"],
   ],
 ];
+function formatCPU(usage) {
+  return usage === null ? "Unavailable" : `${usage}%`;
+}
 const challenges = [
   [
     "Ship a new app",
@@ -120,9 +123,12 @@ const challenges = [
     "Handle 800 req/s or more with autoscaling on both original apps. Keep each at or below 65% CPU with all replicas ready.",
     (s) =>
       s.traffic >= 800 &&
-      s.apps
-        .slice(0, 2)
-        .every((a) => a.hpa && cpu(s, a) <= 65 && ready(s, a) === a.count),
+      s.apps.slice(0, 2).every((a) => {
+        const usage = cpu(s, a);
+        return (
+          a.hpa && usage !== null && usage <= 65 && ready(s, a) === a.count
+        );
+      }),
   ],
   [
     "One worker left",
@@ -469,12 +475,11 @@ function App() {
               <p>
                 Port 8080 · CPU request 100m · Usage{" "}
                 {obj.wait || !s.pods.includes(obj)
-                  ? 0
-                  : cpu(
+                  ? "Unavailable"
+                  : `${cpu(
                       s,
                       s.apps.find((x) => x.name === obj.app),
-                    )}
-                m
+                    )}m`}
               </p>
             )}
           </>
@@ -514,7 +519,7 @@ function App() {
           <>
             {choose}
             <p>
-              Target CPU {a.target}% · Current CPU {cpu(s, a)}%
+              Target CPU {a.target}% · Current CPU {formatCPU(cpu(s, a))}
             </p>
             {mode && (
               <input
@@ -830,7 +835,8 @@ function App() {
             {metrics ? (
               s.apps.map((x) => (
                 <div key={x.name}>
-                  {x.name} · {ready(s, x)}/{x.count} ready · CPU {cpu(s, x)}% ·{" "}
+                  {x.name} · {ready(s, x)}/{x.count} ready · CPU{" "}
+                  {formatCPU(cpu(s, x))} ·{" "}
                   {Math.min(
                     ready(s, x) * 100,
                     s.traffic / s.apps.length,

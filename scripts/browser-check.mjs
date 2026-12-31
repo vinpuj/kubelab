@@ -66,6 +66,37 @@ try {
   }
   await p.getByLabel("Traffic", { exact: true }).press("End");
   await done();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await click("Pause");
+  for (let i = 1; i <= 3; i++) {
+    await click("Fail node");
+    await row("node-0" + i);
+  }
+  await p.getByRole("button", { name: "Metrics", exact: true }).focus();
+  await p.keyboard.press("Enter");
+  assert.equal(
+    await p
+      .locator(".history > div")
+      .filter({ hasText: "CPU Unavailable" })
+      .count(),
+    2,
+  );
+  assert.ok(!(await p.locator(".task").innerText()).includes("Completed!"));
+  await click("Autoscale");
+  await p.getByText(/Current CPU Unavailable/).waitFor();
+  await click("Close");
+  await click("Fail node");
+  await row("node-03");
+  await click("Resume");
+  await done();
+  assert.equal(
+    await p
+      .locator(".history > div")
+      .filter({ hasText: "CPU Unavailable" })
+      .count(),
+    0,
+  );
+  await p.setViewportSize({ width: 1360, height: 900 });
   await exercise("One worker", "Challenges");
   for (let i = 1; i <= 2; i++) {
     await click("Fail node");

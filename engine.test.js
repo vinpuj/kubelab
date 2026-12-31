@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initial, step, remove, ready, toggle, app, pods } from "./engine.js";
+import {
+  initial,
+  step,
+  remove,
+  ready,
+  toggle,
+  app,
+  pods,
+  cpu,
+} from "./engine.js";
 function run(s, n) {
   for (let i = 0; i < n; i++) step(s);
 }
@@ -86,4 +95,21 @@ test("restoring a worker preserves existing pod placements", () => {
       saved,
     );
   }
+});
+
+test("CPU is unavailable without ready pods and returns after recovery", () => {
+  const s = initial(),
+    a = s.apps[0];
+  assert.equal(cpu(s, a), 20);
+  s.nodes.forEach((_, i) => toggle(s, i));
+  assert.equal(cpu(s, a), null);
+  s.traffic = 0;
+  assert.equal(cpu(s, a), null);
+  toggle(s, 0);
+  step(s);
+  assert.equal(cpu(s, a), null);
+  run(s, 6);
+  assert.equal(cpu(s, a), 0);
+  s.traffic = 120;
+  assert.equal(cpu(s, a), 20);
 });

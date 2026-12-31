@@ -88,10 +88,10 @@ export function toggle(s, i) {
   );
 }
 export function cpu(s, a) {
-  return Math.min(
-    100,
-    Math.round(s.traffic / s.apps.length / (ready(s, a) || 1)),
-  );
+  const count = ready(s, a);
+  return count
+    ? Math.min(100, Math.round(s.traffic / s.apps.length / count))
+    : null;
 }
 export function step(s) {
   s.tick++;
